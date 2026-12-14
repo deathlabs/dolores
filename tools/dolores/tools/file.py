@@ -1,10 +1,11 @@
 # Standard library imports.
-from pathlib import Path
 from json import dumps
+from pathlib import Path
 
 # Third party imports.
 from fastmcp.tools import tool
-from git import Repo, InvalidGitRepositoryError
+from git import InvalidGitRepositoryError, Repo
+from git.exc import GitError
 
 # Local imports.
 from dolores.config import DOWNLOADS_DIR
@@ -67,7 +68,7 @@ async def read_file(repo_name: str, file_path: str) -> str:
     # Read and return the contents of the file.
     try:
         return target.read_text()
-    except Exception as error:
+    except (GitError, OSError, ValueError, TypeError) as error:
         return f"Error reading file: {error}"
 
 
@@ -122,5 +123,5 @@ async def write_file(repo_name: str, file_path: str, content: str, branch: str) 
     try:
         target.write_text(content)
         return f"Wrote: {file_path} on branch {branch}"
-    except Exception as error:
+    except (GitError, OSError, ValueError, TypeError) as error:
         return f"Error writing file: {error}"
